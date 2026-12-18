@@ -5,7 +5,7 @@ Reference and runbooks for this repo. Area rules live in each area's own
 [`docs/CLAUDE.md`](https://github.com/insolvia-ai/insolvia/blob/main/docs/CLAUDE.md),
 minus the kinds this repo does not keep.
 
-## Two kinds here, and two that live in insolvia
+## Two kinds here, and one that lives in insolvia
 
 File a new document by **how it will be read**, not what it is about.
 
@@ -14,7 +14,6 @@ File a new document by **how it will be read**, not what it is about.
 | `reference/` | How something works, durably | You will reread it in a year; it changes only when the system does. |
 | `runbooks/` | A procedure a human executes | It has steps, an order, and a "done". |
 | insolvia's [`docs/adr/`](https://github.com/insolvia-ai/insolvia/tree/main/docs/adr) | A decision and its reasoning | Someone will otherwise re-litigate it. **ADRs stay in insolvia**, including ones about this repo ([0025](https://github.com/insolvia-ai/insolvia/blob/main/docs/adr/0025-shared-infra-and-mailer-move-to-insolvia-services.md) is the split itself): one numbered sequence, not two. |
-| insolvia's `docs/plan.md` | The single living plan | There is exactly one, and it is not here. |
 
 ## What does *not* belong in `docs/`
 
