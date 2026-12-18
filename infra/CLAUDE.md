@@ -1,5 +1,12 @@
 # infra — agent rules
 
+> **AWS is paused** (insolvia's
+> [`docs/runbooks/aws-paused.md`](https://github.com/insolvia-ai/insolvia/blob/main/docs/runbooks/aws-paused.md)):
+> only DNS, the certificate, the SES identity and the `dev` pool's root
+> remain applied, and the deploy workflows are disabled. The rules below hold
+> for when it comes back; apply nothing else meanwhile — `shared` would
+> recreate the container repositories and the fixture bucket.
+
 Account-wide AWS infrastructure plus the mailer's stacks. Human overview:
 [`README.md`](README.md). Deep model:
 [`docs/reference/terraform.md`](../docs/reference/terraform.md); fresh-account
@@ -18,12 +25,12 @@ aren't working.
   reads through SSM; the mailer still has no dev root (its local loop is
   Docker + Mailpit).
 - **Terraform `>= 1.10`** (native S3 state locking via `use_lockfile`; no
-  DynamoDB lock table), AWS provider `~> 6.37` in every root. The floor is the
-  insolvia repo's, kept identical so both repos run one provider line against
-  one account: it was set by resources in insolvia's modules (managed-login
-  branding, `case_store`'s index `key_schema` and two data-loss fixes up to
-  6.37.0). Raise it here when insolvia raises it, or when a root here starts
-  depending on something newer. **Region `us-east-1` everywhere** (CloudFront
+  DynamoDB lock table), AWS provider `~> 6.37` in every root. The floor is
+  kept identical to the insolvia repo's so both repos run one provider line
+  against one account; `aws_cognito_managed_login_branding`
+  (`modules/auth/branding.tf`) needs at least 6.12.0, and the rest of the
+  floor is insolvia's. Raise it here when insolvia raises it, or when a root
+  here starts depending on something newer. **Region `us-east-1` everywhere** (CloudFront
   ACM requirement).
 - **Each root's `.terraform.lock.hcl` is committed** — the constraint is the
   floor, the lock is the exact provider build every machine and CI run
@@ -72,8 +79,9 @@ aren't working.
   policies) is applied by a **human, never CI**
   (`DenySelfPrivilegeEscalation`) — `scripts/apply-ci-trust.sh`; skill
   `insolvia-deploy-role-permissions`. The deploy role trusts **both** repos.
-  It holds no data-plane grant on app data: staging's seeding runs as
-  insolvia's migrator Lambda's own role (insolvia ADR 0028), not a role here.
+  It holds no data-plane grant on app data, and there is no staging seed
+  role either — but insolvia's `.github/actions/seed-staging` still assumes
+  one, so staging seeding has to be reconciled before AWS comes back.
 - **The `account-access` root** holds the **human** IAM users and groups —
   `scripts/apply-account-access.sh`, human-applied. CI cannot apply it: the
   deploy role has no `iam:*User*`/`iam:*Group*` action at all, deliberately,
@@ -135,4 +143,5 @@ aren't working.
   otherwise and resolve to empty strings silently. Never borrow another env's
   name.
 - **Account facts:** dedicated AWS account `521762924626`; domain
-  `insolvia.ai`. DNS is delegated and live; deploys are real.
+  `insolvia.ai`. DNS is delegated and live. Deploys are real once AWS is
+  back; while it is paused, nothing deploys.

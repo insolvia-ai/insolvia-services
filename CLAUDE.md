@@ -22,8 +22,15 @@ touching them. Detail lives in the linked file, not here.
 - **Three environments, every time: local, staging, prod.** Say what a change
   does on a developer's machine and do that too. Here "local" means the
   mailer's Docker stack (`services/mailer/scripts/dev-up.sh`, Mailpit) and an
-  offline `terraform validate` of every root you touched — there is no `dev`
-  root in this repo; insolvia owns `infra/envs/dev`.
+  offline `terraform validate` of every root you touched. **While AWS is
+  paused** (the note at the top), local is the only one that runs: verify
+  there, and keep staging and prod correct in Terraform without applying
+  them. This repo's `infra/envs/dev` is only the shared development pool,
+  which stays applied.
+- **Neither repo runs, sources or reads the other's files** — no script that
+  drives a sibling checkout, no test that reads its tree. A value that
+  crosses travels as an SSM parameter the owning repo publishes (§ Two
+  repositories).
 - **Everything must be testable locally**, unless there is a reason good
   enough to write down. When something genuinely cannot be (a human-applied
   root, a real SES identity), say so in the PR and give the nearest local

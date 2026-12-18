@@ -33,9 +33,10 @@ The deploy role is **one role for two repositories**: CI in
 pointer skill of the same name that sends you here. One role rather than two
 is deliberate (insolvia's
 [ADR 0025](https://github.com/insolvia-ai/insolvia/blob/main/docs/adr/0025-shared-infra-and-mailer-move-to-insolvia-services.md),
-rule 2): two copies of forty scoped statements would drift. (The root once
-held a second, staging **seed** role; it was retired after insolvia's ADR 0028
-moved staging's seeding into its migrator Lambda.)
+rule 2): two copies of forty scoped statements would drift. The root holds
+no second role: there is no staging **seed** role, although insolvia's
+`.github/actions/seed-staging` still expects one — reconcile that before AWS
+comes back.
 
 ## The rule in one line
 
